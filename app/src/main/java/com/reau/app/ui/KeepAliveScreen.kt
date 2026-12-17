@@ -72,7 +72,7 @@ fun KeepAliveScreen(
                     modifier = Modifier.testTag("keepalive_intro"),
                 )
                 Column(
-                    Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)
+                    Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(16.dp).testTag("keepalive_steps_${brand.name.lowercase()}"),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -117,7 +117,7 @@ private fun Checklist(
     shape: androidx.compose.ui.graphics.Shape,
 ) {
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)
+        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp).testTag("keepalive_checklist"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

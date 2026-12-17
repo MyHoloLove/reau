@@ -65,7 +65,6 @@ import com.reau.app.ui.components.TabOption
 import com.reau.app.ui.components.TabRail
 import com.reau.app.ui.components.color
 import com.reau.app.ui.components.hairline
-import com.reau.app.ui.theme.LocalREauDark
 import com.reau.app.ui.theme.REauMono
 import com.reau.app.ui.theme.REauSpace
 import com.reau.app.video.ButtonOverlay
@@ -513,16 +512,14 @@ internal fun FitCounters(
     }
 }
 
-/** One of the three modes: a card of 64 dp with its icon; chosen, Ouro border on primaryContainer. */
+/** One of the modes: a tile of 64 dp with its icon; chosen, filled with the theme's fill (ink in the day, lime at night), else grey. */
 @Composable
 private fun ModeCard(label: String, icon: Int, chosen: Boolean, tag: String, modifier: Modifier, onClick: () -> Unit) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.small
-    val ink = if (chosen && dark) colors.primary else colors.onSurface
+    val ink = if (chosen) colors.onPrimary else colors.onSurface
     Column(
-        modifier.heightIn(min = 64.dp).clip(shape).background(if (chosen) colors.primaryContainer else Color.Transparent)
-            .border(if (chosen && !dark) 1.5.dp else 1.dp, if (chosen) colors.primary else hairline(0.3f), shape)
+        modifier.heightIn(min = 64.dp).clip(shape).background(if (chosen) colors.primary else colors.surfaceVariant)
             .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).padding(6.dp).testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
@@ -551,9 +548,9 @@ private fun BadFit(why: String) {
 @Composable
 private fun Technical(mapping: FrameFit.Mapping) {
     val shape = MaterialTheme.shapes.small
-    Column(Modifier.fillMaxWidth().clip(shape).border(1.dp, hairline(0.35f), shape).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 14.dp, vertical = 12.dp)) {
         Text(
-            stringResource(R.string.technical_label).uppercase(), style = MaterialTheme.typography.labelSmall,
+            stringResource(R.string.technical_label), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(

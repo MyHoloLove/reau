@@ -67,7 +67,7 @@ fun TipsScreen(onBack: () -> Unit) {
 private fun TipCard(tip: Tip) {
     val shape = MaterialTheme.shapes.large
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)
+        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp).testTag("tip_${tip.tag}"),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

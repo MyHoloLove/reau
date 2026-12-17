@@ -117,7 +117,7 @@ private fun Group(title: String, tag: String, content: @Composable () -> Unit) {
     val shape = MaterialTheme.shapes.large
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupLabel(null, title, Modifier.testTag(tag))
-        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
             content()
         }
     }

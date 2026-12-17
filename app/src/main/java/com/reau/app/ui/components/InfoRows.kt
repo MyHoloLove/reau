@@ -3,7 +3,6 @@
 package com.reau.app.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reau.app.R
-import com.reau.app.ui.theme.LocalREauDark
+import com.reau.app.ui.theme.REauPill
 import com.reau.app.ui.theme.REauMonoCompact
 import com.reau.app.ui.theme.REauSpace
 
@@ -53,7 +52,6 @@ fun PermissionRow(
     optional: Boolean = false,
 ) {
     var open by rememberSaveable(tag) { mutableStateOf(false) }
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
     val tone = permissionTone(granted, optional).color()
     Column(
@@ -80,10 +78,9 @@ fun PermissionRow(
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 21.sp),
             )
             if (!granted && onAsk != null) {
-                OutlinedButton(
-                    onAsk, Modifier.heightIn(min = REauSpace.touch).testTag(askTag), shape = MaterialTheme.shapes.small,
-                    border = BorderStroke(1.dp, if (dark) colors.primary else colors.secondary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (dark) colors.primary else colors.onSurface),
+                Button(
+                    onAsk, Modifier.heightIn(min = REauSpace.touch).testTag(askTag), shape = REauPill,
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
                 ) { Text(stringResource(R.string.action_grant), style = MaterialTheme.typography.labelLarge) }
             }
         }

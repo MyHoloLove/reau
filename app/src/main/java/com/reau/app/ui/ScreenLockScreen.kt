@@ -78,8 +78,8 @@ import com.reau.app.ui.components.brandTitle
 import com.reau.app.ui.theme.JetBrainsMono
 import com.reau.app.ui.theme.AtencaoTextoNoEscuro
 import com.reau.app.ui.theme.Marfim
-import com.reau.app.ui.theme.Ouro
-import com.reau.app.ui.theme.OuroSuave
+import com.reau.app.ui.theme.Lime
+import com.reau.app.ui.theme.NightMuted
 import com.reau.app.ui.theme.REauTheme
 import com.reau.app.ui.theme.StatusAtencao
 import com.reau.app.ui.theme.StatusSucesso
@@ -101,12 +101,13 @@ internal val LockBlack = Color(0xFF000000)
  * screen is black but for the track and the thumb), and they come back whole at the next light.
  */
 internal object LockInk {
-    val brand = Ouro
+    // The Soft redesign (12/2026): the brand's lime and the night theme's muted grey in place of the gold; the texts keep the ivory.
+    val brand = Lime
     val clock = Marfim
-    val label = OuroSuave
+    val label = NightMuted
     val value = Marfim
     val detail = Marfim
-    val outline = OuroSuave.copy(alpha = 0.45f)
+    val outline = NightMuted.copy(alpha = 0.45f)
 }
 
 /**

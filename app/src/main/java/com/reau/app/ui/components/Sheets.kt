@@ -3,9 +3,7 @@
 package com.reau.app.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -45,7 +43,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.reau.app.R
 import com.reau.app.ui.countsAsTouch
-import com.reau.app.ui.theme.LocalREauDark
+import com.reau.app.ui.theme.REauPill
 import com.reau.app.ui.theme.REauSpace
 
 /**
@@ -85,14 +83,14 @@ fun PickSheet(title: String, options: List<Pair<String, String>>, selected: Int,
     }
 }
 
-/** The sheets' frame: Carvão (Marfim with a border in the light theme), radius 26 on top, a 36×4 handle. */
+/** The sheets' frame: the card's colour, radius 32 on top, a 36×4 handle. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun REauSheet(onDismiss: () -> Unit, tag: String, content: @Composable () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         dragHandle = {
             Box(Modifier.padding(top = 12.dp, bottom = 14.dp).size(36.dp, 4.dp).background(hairline(0.5f), RoundedCornerShape(2.dp)))
@@ -101,25 +99,23 @@ private fun REauSheet(onDismiss: () -> Unit, tag: String, content: @Composable (
     ) { content() }
 }
 
-/** The sheet's closing button: outlined, 48 dp, Ouro in the dark theme. */
+/** The sheet's closing button: a grey pill, 48 dp. */
 @Composable
 private fun SheetButton(label: String, tag: String, onClick: () -> Unit) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    OutlinedButton(
-        onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp).testTag(tag), shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, if (dark) colors.primary else colors.secondary),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (dark) colors.primary else colors.onSurface),
-    ) { Text(label, style = MaterialTheme.typography.bodyLarge) }
+    Button(
+        onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp).testTag(tag), shape = REauPill, elevation = null,
+        colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceVariant, contentColor = colors.onSurface),
+    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
 }
 
-/** One option of a pick sheet: the radio icon and the label; the chosen one on a faint gold. */
+/** One option of a pick sheet: the radio icon and the label; the chosen one on the lime tint. */
 @Composable
 private fun PickRow(label: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val radio = if (chosen) R.drawable.ic_ms_radio_button_checked else R.drawable.ic_ms_radio_button_unchecked
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).background(if (chosen) colors.primary.copy(alpha = 0.08f) else Color.Transparent)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).background(if (chosen) colors.primaryContainer else Color.Transparent)
             .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -133,15 +129,13 @@ private fun PickRow(label: String, chosen: Boolean, tag: String, onClick: () -> 
 data class TabOption(val label: String, val sub: String?, val tag: String)
 
 /**
- * A rail of tabs (Modo mapa / Mídia / Chamada, Encaixe dos apps / do menu): a Carvão track with tabs of 44 dp; the
- * chosen one Grafite with Ouro text (Ouro with Grafite text in the light theme). All the tabs have the same text size, the biggest at which each label
+ * A rail of tabs (Modo mapa / Mídia / Chamada, Encaixe dos apps / do menu): a grey pill track with pill tabs of 48 dp; the
+ * chosen one filled (an ink pill in the day, a lime one at night: the reference's top navigation). All the tabs have the same text size, the biggest at which each label
  * is on one line and no word is cut ([TabFit]; the usual size unless the system's font is big).
  */
 @Composable
 fun TabRail(options: List<TabOption>, selected: Int, onSelect: (Int) -> Unit) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    val chrome = com.reau.app.ui.theme.LocalREauStatus.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val labelStyle = LocalTextStyle.current.merge(MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
@@ -161,23 +155,15 @@ fun TabRail(options: List<TabOption>, selected: Int, onSelect: (Int) -> Unit) {
             )
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(chrome.chrome).padding(4.dp),
+            Modifier.fillMaxWidth().clip(REauPill).background(colors.surfaceVariant).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             options.forEachIndexed { i, (label, sub, tag) ->
                 val chosen = i == selected
-                val fill = when {
-                    !chosen -> Color.Transparent
-                    dark -> colors.background
-                    else -> colors.primary
-                }
-                val ink = when {
-                    !chosen -> chrome.onChrome
-                    dark -> colors.primary
-                    else -> colors.onPrimary
-                }
+                val fill = if (chosen) colors.primary else Color.Transparent
+                val ink = if (chosen) colors.onPrimary else colors.onSurface
                 Column(
-                    Modifier.weight(1f).heightIn(min = REauSpace.touch).clip(RoundedCornerShape(10.dp)).background(fill)
+                    Modifier.weight(1f).heightIn(min = REauSpace.touch).clip(REauPill).background(fill)
                         .selectable(selected = chosen, role = Role.Tab) { onSelect(i) }.padding(6.dp).testTag(tag),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -197,11 +183,11 @@ private fun TextStyle.scaledBy(factor: Float): TextStyle = when {
     else -> copy(fontSize = fontSize * factor)
 }
 
-/** A Material Symbols icon in a 40 dp circle with a thin Ouro suave border (the "Seus dados" summary lines). */
+/** A Material Symbols icon on a 40 dp round grey plate (the "Seus dados" summary lines). */
 @Composable
 fun RoundIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     val shape = androidx.compose.foundation.shape.CircleShape
-    Box(modifier.size(40.dp).clip(shape).border(1.dp, hairline(0.4f), shape), contentAlignment = Alignment.Center) {
+    Box(modifier.size(40.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         MsIcon(icon, 22.dp, accentTint())
     }
 }

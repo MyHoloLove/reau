@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,17 +29,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -54,12 +52,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.reau.app.R
 import com.reau.app.ui.theme.LocalREauDark
 import com.reau.app.ui.theme.LocalREauStatus
 import com.reau.app.ui.theme.REauMono
+import com.reau.app.ui.theme.REauPill
 
 /**
  * The bridge card of the main screen: the headline and its line, the two sides joined by the bridge line, and the
@@ -86,15 +84,16 @@ fun BridgeCard(
 ) {
     val shape = MaterialTheme.shapes.extraLarge
     Column(
-        modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.22f), shape)
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The headline at the left, large and light, its line under it: the reference's "Worked this week / 186h" cards.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 headline, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface,
                 // A change of state (connected, lost, stopped) is read out by TalkBack by itself; the line under it counts seconds and is not.
-                textAlign = TextAlign.Center, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("status"),
             )
             SubLine(sub)
         }
@@ -113,40 +112,35 @@ fun BridgeCard(
 /** The line under the headline: [sub] is called here, so a line that counts seconds recomposes only this text. */
 @Composable
 private fun SubLine(sub: () -> String) {
-    Text(
-        sub(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center, modifier = Modifier.testTag("status_sub"),
-    )
+    Text(sub(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("status_sub"))
 }
 
 /**
- * One side of the bridge (REau's own): the [device] in a Carvão circle, the [label] in capitals and the [value] with
- * the state's icon; the state's colour is on the icon and the border, always with the text.
+ * One side of the bridge (REau's own): the [device] on a round plate, the [label] and the [value] with the state's icon. The tile is
+ * grey while off, mint once ready (the reference's "ready" card) and outlined in the state's colour while connecting or failing; the
+ * colour always comes with the icon and the text.
  */
 @Composable
 fun StatusSide(label: String, value: String, kind: StatusKind, @DrawableRes device: Int, modifier: Modifier = Modifier, tag: String = "") {
     val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
     val status = LocalREauStatus.current
-    val shape = RoundedCornerShape(18.dp)
-    val border = when {
-        kind == StatusKind.IDLE -> hairline(0.22f)
-        dark -> kind.color().copy(alpha = 0.53f)
-        else -> kind.color()
+    val shape = MaterialTheme.shapes.medium
+    val fill = if (kind == StatusKind.OK) status.readyFill else colors.surfaceVariant
+    val border = when (kind) {
+        StatusKind.IDLE, StatusKind.OK -> Color.Transparent
+        else -> if (dark) kind.color().copy(alpha = 0.6f) else kind.color()
     }
     Column(
-        modifier.clip(shape).background(colors.background).border(if (dark) 1.dp else 1.5.dp, border, shape)
-            .padding(horizontal = 10.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}.testTag(tag),
+        modifier.clip(shape).background(fill).border(1.5.dp, border, shape)
+            .padding(horizontal = 10.dp, vertical = 14.dp).semantics(mergeDescendants = true) {}.testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        Box(Modifier.size(46.dp).background(status.chrome, CircleShape), contentAlignment = Alignment.Center) {
-            MsIcon(device, 26.dp, status.onChrome)
+        Box(Modifier.size(46.dp).background(colors.surfaceContainer, CircleShape), contentAlignment = Alignment.Center) {
+            MsIcon(device, 24.dp, colors.onSurface)
         }
-        Text(
-            label.uppercase(), color = colors.onSurfaceVariant, textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.16.em),
-        )
+        Text(label, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StatusIcon(kind, 18.dp)
             Text(
@@ -180,18 +174,15 @@ fun BridgeLine(kind: StatusKind, modifier: Modifier = Modifier) {
 }
 
 /**
- * The main button, 72 dp (one golden button per screen at most): Ligar in Ouro; with the projection on, Desligar with
- * the time since it started ([elapsed], tag `elapsed`; called only inside the time's own text, so the clock's second recomposes that text and not the button), outlined in the dark theme and Carvão in the light one. While the
+ * The main button, a 64 dp pill (one filled button per screen at most): Ligar in the theme's fill (ink in the day, lime at night); with the
+ * projection on, Desligar, a grey pill, with the time since it started ([elapsed], tag `elapsed`; called only inside the time's own text, so the clock's second recomposes that text and not the button). While the
  * stop is carried out ([stopping], the projection already off), the Ligar button is disabled and says "Desligando…", so
  * that a tap that could not start anything does not look like a dead button.
  */
 @Composable
 fun PrimaryPowerButton(on: Boolean, elapsed: () -> String?, onClick: () -> Unit, modifier: Modifier = Modifier, stopping: Boolean = false) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    val status = LocalREauStatus.current
-    val shape = MaterialTheme.shapes.large
-    val fill = modifier.fillMaxWidth().height(72.dp).testTag("toggle")
+    val fill = modifier.fillMaxWidth().height(64.dp).testTag("toggle")
     val padding = PaddingValues(horizontal = 16.dp)
     if (!on) {
         val label = stringResource(if (stopping) R.string.action_stopping else R.string.action_start)
@@ -199,26 +190,20 @@ fun PrimaryPowerButton(on: Boolean, elapsed: () -> String?, onClick: () -> Unit,
         return
     }
     val content: @Composable RowScope.() -> Unit = {
-        MsIcon(R.drawable.ic_ms_stop_circle, 30.dp, colors.primary)
+        MsIcon(R.drawable.ic_ms_stop_circle, 28.dp, accentTint())
         Spacer(Modifier.width(12.dp))
         Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.labelLarge.copy(fontSize = 20.sp, lineHeight = 24.sp))
         ElapsedText(elapsed)
     }
-    if (dark) {
-        OutlinedButton(
-            onClick, fill, shape = shape, contentPadding = padding, border = BorderStroke(1.5.dp, colors.primary),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface), content = content,
-        )
-    } else {
-        Button(
-            onClick, fill, shape = shape, contentPadding = padding,
-            colors = ButtonDefaults.buttonColors(containerColor = status.chrome, contentColor = status.onChrome), content = content,
-        )
-    }
+    // On, it is a quiet grey pill (the lime or ink fill is Ligar's alone); the stop icon carries the accent.
+    Button(
+        onClick, fill, shape = REauPill, contentPadding = padding, elevation = null,
+        colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceVariant, contentColor = colors.onSurface), content = content,
+    )
 }
 
 /**
- * The big gold button of the main screen, 72 dp, full width: Ouro with dark text (Hanken 600, 22 sp) and a 32 dp icon. It is Ligar's own, and "Bloquear a tela" (with the
+ * The big filled pill of the main screen, full width: the theme's fill (ink in the day, lime at night) with a 32 dp icon. It is Ligar's own, and "Bloquear a tela" (with the
  * projection on, when Desligar is outlined) is the same component, a size smaller (56 dp, 18 sp, a 26 dp icon: [iconSize], [textSize], [lineHeight]). [modifier] carries the
  * width, the height and the tag.
  */
@@ -229,7 +214,7 @@ fun GoldBigButton(
 ) {
     val colors = MaterialTheme.colorScheme
     Button(
-        onClick, modifier, enabled = enabled, shape = MaterialTheme.shapes.large, contentPadding = PaddingValues(horizontal = 16.dp),
+        onClick, modifier, enabled = enabled, shape = REauPill, contentPadding = PaddingValues(horizontal = 20.dp),
         colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
     ) {
         MsIcon(icon, iconSize, LocalContentColor.current)

@@ -4,7 +4,6 @@ package com.reau.app.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.reau.app.R
 import com.reau.app.ui.theme.REauCounterValue
 import com.reau.app.ui.theme.REauMono
+import com.reau.app.ui.theme.REauPill
 import com.reau.app.ui.theme.REauSpace
 
 /** The settings' compact counter: 48 dp buttons and the value in mono (tags `<tag>_minus`, `<tag>_value`, `<tag>_plus`). */
@@ -98,7 +98,7 @@ fun FineStepper(
 /** The −10 and +10 buttons' width: 48 dp tall like every touch target, a little wider for the three characters. */
 private val BIG_STEP_WIDTH = 56.dp
 
-/** A counter's button: Grafite, radius 12, a thin Ouro suave border; an icon (− +) or a mono text (−10 +10). */
+/** A counter's button: a grey pill, no border; an icon (− +) or a mono text (−10 +10). */
 @Composable
 private fun StepButton(
     modifier: Modifier,
@@ -109,10 +109,10 @@ private fun StepButton(
     text: String? = null,
     iconSize: Dp = 20.dp,
 ) {
-    val shape = MaterialTheme.shapes.small
+    val shape = REauPill
     val ink = MaterialTheme.colorScheme.onSurface
     Box(
-        modifier.clip(shape).background(MaterialTheme.colorScheme.background).border(1.dp, hairline(0.35f), shape)
+        modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(role = Role.Button, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {

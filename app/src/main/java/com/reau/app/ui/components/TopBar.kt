@@ -2,6 +2,7 @@
 
 package com.reau.app.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,13 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -45,18 +45,18 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reau.app.R
-import com.reau.app.ui.theme.LocalREauDark
-import com.reau.app.ui.theme.LocalREauStatus
 
 /** The top bar's height, the same on every screen: the main screen's ("REau" centred), which the inner screens' bars match. */
 val TopBarHeight = 56.dp
 
 /**
- * The fixed top bar (only the content under it scrolls). Without [title], the main screen's: "REau" centred (with the
- * launcher mark beside it when [markBesideName], a back button at the start when [onBack] is given and [actions] at the end). With it,
- * an inner screen's: back ([onBack], tag [backTag]) and the title in Fraunces ([titleTag], [titleStyle]), then [actions]. Dark, it sits
- * on Grafite over a thin Ouro suave line; light, on the Carvão chrome with Marfim text.
+ * The fixed top bar (only the content under it scrolls), on the page's own canvas with no line under it (the Soft redesign). Without
+ * [title], the main screen's: the launcher mark and "REau" at the start (a back button before them when [onBack] is given) and
+ * [actions] at the end ([TopBarAction]: round white plates). With it, an inner screen's: back ([onBack], tag [backTag]) on its
+ * round plate and the title ([titleTag], [titleStyle]), then [actions]. [markBesideName] is kept for the callers: the mark is always
+ * beside the name now.
  */
+@Suppress("UNUSED_PARAMETER") // markBesideName: the callers still pass it
 @Composable
 fun REauTopBar(
     title: String? = null,
@@ -67,48 +67,36 @@ fun REauTopBar(
     markBesideName: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val dark = LocalREauDark.current
-    val status = LocalREauStatus.current
-    val background = if (dark) MaterialTheme.colorScheme.background else status.chrome
-    val ink = if (dark) MaterialTheme.colorScheme.onSurface else status.onChrome
-    Column(Modifier.fillMaxWidth().background(background).statusBarsPadding().testTag("top_bar")) {
-        if (title == null) {
-            Box(Modifier.fillMaxWidth().heightIn(min = TopBarHeight).padding(top = 6.dp, bottom = 14.dp), contentAlignment = Alignment.Center) {
-                if (markBesideName) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BrandIcon(36.dp, ink = ink) // the arrow in the bar's own text colour: the bar is dark in both themes
-                        BrandName(28.sp)
-                    }
-                } else {
-                    BrandName(28.sp)
+    val ink = MaterialTheme.colorScheme.onSurface
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding().testTag("top_bar")) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = TopBarHeight + 8.dp).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (onBack != null) TopBarAction(R.drawable.ic_ms_arrow_back, stringResource(R.string.action_back), onBack, backTag)
+            if (title == null) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BrandIcon(32.dp, ink = ink)
+                    BrandName(26.sp)
                 }
-                if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart).size(48.dp).testTag(backTag)) {
-                        MsIcon(R.drawable.ic_ms_arrow_back, 26.dp, ink, description = stringResource(R.string.action_back))
-                    }
-                }
-                // The main screen's bar takes [actions] at its end too (the tips button); the name stays centred.
-                Row(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CompositionLocalProvider(LocalContentColor provides ink) { actions() }
-                }
-            }
-        } else {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = TopBarHeight).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag(backTag)) {
-                        MsIcon(R.drawable.ic_ms_arrow_back, 26.dp, ink, description = stringResource(R.string.action_back))
-                    }
-                }
+            } else {
                 Text(brandTitle(title, brandGold()), style = titleStyle, color = ink, modifier = Modifier.weight(1f).semantics { heading() }.testTag(titleTag))
-                // The actions take the bar's ink: Marfim on the Carvão chrome of the light theme too.
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CompositionLocalProvider(LocalContentColor provides ink) { actions() }
             }
         }
-        if (dark) HorizontalDivider(thickness = 1.dp, color = hairline(0.22f))
+    }
+}
+
+/** An action of the top bar: the [icon] on a round white plate, 44 dp inside its 48 dp touch target (the reference's round buttons). */
+@Composable
+fun TopBarAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit, tag: String) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).testTag(tag)) {
+        Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape), contentAlignment = Alignment.Center) {
+            MsIcon(icon, 22.dp, MaterialTheme.colorScheme.onSurface, description = description)
+        }
     }
 }
 
@@ -168,12 +156,12 @@ fun BrandIcon(
     }
 }
 
-/** "REau" in Fraunces 600: "RE" in [re], "au" in [au] (Ouro). Gold text only where the background is dark. */
+/** "REau" in Hanken 600: "RE" in [re], "au" in [au] (the brand accent: lime at night, ink in the day). */
 @Composable
 fun BrandName(
     size: TextUnit,
     modifier: Modifier = Modifier,
-    re: Color = LocalREauStatus.current.onChrome,
+    re: Color = MaterialTheme.colorScheme.onSurface,
     au: Color = MaterialTheme.colorScheme.primary,
     tag: String = "title",
 ) {

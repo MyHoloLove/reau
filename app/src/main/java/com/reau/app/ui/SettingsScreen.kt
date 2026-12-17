@@ -1,6 +1,6 @@
 package com.reau.app.ui
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,7 +134,7 @@ private fun NowStrip() {
     var open by rememberSaveable { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.small
     Row(
-        Modifier.fillMaxWidth().clip(shape).border(1.dp, hairline(0.3f), shape).clickable(role = Role.Button) { open = true }
+        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).clickable(role = Role.Button) { open = true }
             .padding(horizontal = 12.dp, vertical = 10.dp).testTag("applies_next_time"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

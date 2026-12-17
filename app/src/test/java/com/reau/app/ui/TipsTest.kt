@@ -172,9 +172,12 @@ class TipsTest {
     fun `the main screen's bar has the lightbulb button with its tag, and it opens the page`() {
         val bar = main.substringAfter("REauTopBar(actions = {").substringBefore("})\n")
         assertTrue(bar, bar.contains("extras.onOpenTips"))
-        assertTrue(bar, bar.contains("testTag(\"open_tips\")"))
+        assertTrue(bar, bar.contains("\"open_tips\")"))
         assertTrue(bar, bar.contains("R.drawable.ic_ms_lightbulb"))
-        assertTrue(bar, bar.contains("description = stringResource(R.string.tips_title)"))
+        assertTrue(bar, bar.contains("stringResource(R.string.tips_title)"))
+        // The round plate of the Soft redesign hands the tag and the description on.
+        val action = File(src, "java/com/reau/app/ui/components/TopBar.kt").readText().substringAfter("fun TopBarAction(").substringBefore("\n}\n")
+        assertTrue(action, action.contains("testTag(tag)") && action.contains("description = description"))
         assertTrue("MainActivity opens the page", activity.contains("onOpenTips = { page = SettingsPage.TIPS }"))
         assertTrue(activity.contains("SettingsPage.TIPS -> com.reau.app.ui.TipsScreen(onBack)"))
         assertTrue("the icon is there", File(src, "res/drawable/ic_ms_lightbulb.xml").isFile)
@@ -182,9 +185,11 @@ class TipsTest {
 
     @Test
     fun `the main screen's top bar draws the actions it is given, at its end`() {
-        val bar = File(src, "java/com/reau/app/ui/components/TopBar.kt").readText().substringBefore("\n        } else {")
-        assertTrue(bar, bar.contains("Modifier.align(Alignment.CenterEnd)"))
+        val bar = File(src, "java/com/reau/app/ui/components/TopBar.kt").readText().substringAfter("fun REauTopBar(").substringBefore("\n}\n")
+        // The Soft redesign: one row, the brand (or the title) taking the room, then the actions at its end.
         assertTrue(bar, bar.contains("{ actions() }"))
+        assertTrue(bar, bar.indexOf("{ actions() }") > bar.indexOf("BrandName(26.sp)") && bar.indexOf("BrandName(26.sp)") > 0)
+        assertTrue(bar, bar.contains("Modifier.weight(1f)"))
     }
 
     @Test

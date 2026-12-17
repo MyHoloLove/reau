@@ -40,7 +40,7 @@ fun ValueRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        icon?.let { MsIcon(it, 28.dp, colors.primary) }
+        icon?.let { MsIcon(it, 28.dp, accentTint()) }
         // The title and the value share the line in halves while the widest word of each fits its half; else the value goes under the title (no word broken
         // in the middle at a big system font, the banca of 02/12/2026).
         BesideOrBelow(

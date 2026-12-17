@@ -57,7 +57,7 @@ import com.reau.app.ui.theme.REauSpace
 internal fun DebugGroup(s: REauSettings, change: (REauSettings) -> Unit, actions: SettingsActions, say: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.large
-    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)) {
+    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(16.dp).testTag("debug"),
             verticalAlignment = Alignment.CenterVertically,
@@ -197,7 +197,7 @@ internal fun SettingSwitch(title: Int, sub: Int, long: Int, checked: Boolean, ta
 @Composable
 internal fun CreditsRow(onOpen: () -> Unit) {
     val shape = MaterialTheme.shapes.large
-    Box(Modifier.fillMaxWidth().clip(shape).border(1.dp, hairline(0.18f), shape)) {
+    Box(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
         NavRow(stringResource(R.string.action_open_credits), onOpen, "open_credits", icon = R.drawable.ic_ms_favorite)
     }
 }
@@ -206,7 +206,7 @@ internal fun CreditsRow(onOpen: () -> Unit) {
 @Composable
 internal fun TermsRow(onOpen: () -> Unit) {
     val shape = MaterialTheme.shapes.large
-    Box(Modifier.fillMaxWidth().clip(shape).border(1.dp, hairline(0.18f), shape)) {
+    Box(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
         NavRow(stringResource(R.string.action_open_terms), onOpen, "open_terms", icon = R.drawable.ic_ms_description)
     }
 }

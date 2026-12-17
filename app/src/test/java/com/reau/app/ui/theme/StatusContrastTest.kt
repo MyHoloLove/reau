@@ -18,7 +18,7 @@ class StatusContrastTest {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    // The grounds a state is written on: the page, the card (Carvão in the dark theme), a selected row's tint.
+    // The grounds a state is written on: the page, the card, a selected row's tint.
     private val darkGrounds = listOf(REauDark.background, REauDark.surfaceContainer, REauDark.primaryContainer)
     private val lightGrounds = listOf(REauLight.background, REauLight.surfaceContainer)
 
@@ -67,12 +67,24 @@ class StatusContrastTest {
     }
 
     @Test
-    fun `the brand's states were under the text floor in the dark theme, which is why the letters have their own tones`() {
-        // 4.0:1 green and 3.9:1 red on the Carvão card, as measured: the icons keep them, the letters do not use them.
-        assertTrue(contrast(StatusSucesso, Carvao) < 4.5)
-        assertTrue(contrast(StatusErro, Carvao) < 4.5)
-        assertTrue(contrast(StatusAtencao, Carvao) < 4.5)
-        assertTrue(contrast(StatusInfo, Carvao) < 4.5)
+    fun `a ready side of the bridge is mint, and its state still reads on it`() {
+        // The value ("Ready") is the state's letters, the label the muted text and the icon the state's own colour.
+        for ((status, scheme) in listOf(REauStatusDark to REauDark, REauStatusLight to REauLight)) {
+            val mint = status.readyFill
+            assertTrue("letters on mint: ${contrast(status.successText, mint)}", contrast(status.successText, mint) >= 4.5)
+            assertTrue("label on mint: ${contrast(scheme.onSurfaceVariant, mint)}", contrast(scheme.onSurfaceVariant, mint) >= 4.5)
+            assertTrue("icon on mint: ${contrast(status.success, mint)}", contrast(status.success, mint) >= 3.0)
+            assertTrue("mint steps from the card", mint != scheme.surfaceContainer)
+        }
+    }
+
+    @Test
+    fun `the brand's states are under the text floor at night, which is why the letters have their own tones`() {
+        // On the night card the icons keep them, the letters do not use them.
+        assertTrue(contrast(StatusSucesso, NightCard) < 4.5)
+        assertTrue(contrast(StatusErro, NightCard) < 4.5)
+        assertTrue(contrast(StatusAtencao, NightCard) < 4.5)
+        assertTrue(contrast(StatusInfo, NightCard) < 4.5)
         assertEquals(StatusSucesso, REauStatusDark.success)
         assertEquals(StatusAtencao, REauStatusDark.warning)
         assertEquals(StatusInfo, REauStatusDark.info)

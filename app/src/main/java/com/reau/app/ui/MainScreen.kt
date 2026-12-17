@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -40,9 +38,9 @@ import com.reau.app.ui.components.BridgeCard
 import com.reau.app.ui.components.BridgeSide
 import com.reau.app.ui.components.ComponentLogic
 import com.reau.app.ui.components.GroupLabel
-import com.reau.app.ui.components.MsIcon
 import com.reau.app.ui.components.PrimaryPowerButton
 import com.reau.app.ui.components.REauTopBar
+import com.reau.app.ui.components.TopBarAction
 import com.reau.app.ui.theme.REauMono
 import com.reau.app.ui.theme.LocalREauNight
 import com.reau.app.ui.theme.REauTheme
@@ -87,9 +85,7 @@ fun MainScreen(
         Column(Modifier.fillMaxSize()) {
             REauTopBar(actions = {
                 // The tips page, one tap from the main screen.
-                IconButton(extras.onOpenTips, Modifier.size(48.dp).testTag("open_tips")) {
-                    MsIcon(R.drawable.ic_ms_lightbulb, 24.dp, LocalContentColor.current, description = stringResource(R.string.tips_title))
-                }
+                TopBarAction(R.drawable.ic_ms_lightbulb, stringResource(R.string.tips_title), extras.onOpenTips, "open_tips")
             })
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 Column(

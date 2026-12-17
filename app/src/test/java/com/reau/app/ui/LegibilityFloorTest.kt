@@ -33,8 +33,11 @@ class LegibilityFloorTest {
             Regex("""(?:heightIn\(min\s*=\s*|\.size\(|\.height\(|\.width\()(3[2-9]|4[0-7])\.dp""").findAll(file.readText())
                 .map { "${file.name}: ${it.value}" }.toList()
         }
-        // Drawn things that are no target: a bridge-side avatar of 46 dp, a round icon of 40 dp, the sheet's grip of 36 dp, a shortcut's plate of 36 dp.
-        val allowed = listOf("Bridge.kt: .size(46.dp", "Sheets.kt: .size(40.dp", "Sheets.kt: .size(36.dp", "Cards.kt: .size(36.dp")
+        // Drawn things that are no target: a bridge-side avatar of 46 dp, a round icon of 40 dp, the sheet's grip of 36 dp, a quiet button's plate of 36 dp,
+        // a shortcut's plate of 40 dp, and the top bar's round plate of 44 dp, drawn inside its 48 dp IconButton.
+        val allowed = listOf(
+            "Bridge.kt: .size(46.dp", "Sheets.kt: .size(40.dp", "Sheets.kt: .size(36.dp", "Cards.kt: .size(36.dp", "Cards.kt: .size(40.dp", "TopBar.kt: .size(44.dp",
+        )
         val rest = found.filterNot { f -> allowed.any { f.startsWith(it) } }
         assertTrue("touch targets under 48 dp: $rest", rest.isEmpty())
     }

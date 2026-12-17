@@ -178,7 +178,7 @@ class ScreenLockIsWiredTest {
         for (white in listOf("Color.White", "0xFFFFFFFF", "Color(0xFFFFFF")) assertFalse(white, white in screen)
         assertFalse("no faded ink is left: at the 5 s the texts go, they do not dim", "LockInkFaded" in screen || "alpha = 0.55f" in screen)
         val normal = screen.between("internal object LockInk {", "internal val LockThumb")
-        assertTrue("the inks are the app's own ivory and soft gold at full strength, and there is no seal share left to carry (it was always 1)", "val clock = Marfim\n" in normal && "val label = OuroSuave\n" in normal && "val value = Marfim\n" in normal && "val detail = Marfim\n" in normal && "seal" !in normal)
+        assertTrue("the inks are the app's own ivory and, since the Soft redesign, the night's muted grey at full strength, and there is no seal share left to carry (it was always 1)", "val clock = Marfim\n" in normal && "val label = NightMuted\n" in normal && "val value = Marfim\n" in normal && "val detail = Marfim\n" in normal && "seal" !in normal)
         assertFalse("nor an `ink` handed down through the functions, and no alpha on the seal's colours", "ink: LockInk" in screen || "ink.seal" in screen || ".copy(alpha = ink" in screen)
         assertTrue("the seal's dot is an outline", "Box(Modifier.size(8.dp).border(1.5.dp, tone, CircleShape))" in screen)
     }

@@ -2,7 +2,6 @@
 
 package com.reau.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,13 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -54,21 +52,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reau.app.R
-import com.reau.app.ui.theme.LocalREauDark
 import com.reau.app.ui.theme.REauMono
+import com.reau.app.ui.theme.REauPill
 import com.reau.app.ui.theme.REauSpace
 
-/** The switch, 52×32: Ouro track with a Grafite knob on; Ouro suave ring and small knob off. */
+/** The switch, 52×32: the theme's fill (ink in the day, lime at night) with its knob on; a grey track and a white knob off. */
 @Composable
 fun REauSwitch(checked: Boolean, modifier: Modifier = Modifier) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    val off = if (dark) colors.secondary else colors.onSurfaceVariant
     Switch(
         checked = checked, onCheckedChange = null, modifier = modifier,
         colors = SwitchDefaults.colors(
             checkedThumbColor = colors.onPrimary, checkedTrackColor = colors.primary, checkedBorderColor = colors.primary,
-            uncheckedThumbColor = off, uncheckedTrackColor = colors.background, uncheckedBorderColor = off,
+            uncheckedThumbColor = colors.surfaceContainer, uncheckedTrackColor = colors.outline, uncheckedBorderColor = colors.outline,
         ),
     )
 }
@@ -99,30 +95,28 @@ internal fun SegmentRow(modifier: Modifier = Modifier, gap: Dp = 6.dp, content: 
     }
 }
 
-/** One segment: chosen, Ouro border on primaryContainer with Ouro text (Grafite in the light theme); 48 dp tall, at most two lines. */
+/**
+ * One segment, a pill: chosen, filled with the theme's fill (an ink pill with white letters in the day, a lime one with ink letters at
+ * night, as the reference's chosen "Dashboard" tab); not chosen, a grey pill. 48 dp tall, at most two lines.
+ */
 @Composable
 internal fun Segment(label: String, chosen: Boolean, tag: String, modifier: Modifier, onClick: () -> Unit) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(10.dp)
-    val border = if (chosen) colors.primary else hairline(0.3f)
+    val shape = REauPill
     Box(
-        modifier.heightIn(min = REauSpace.touch).clip(shape).background(if (chosen) colors.primaryContainer else Color.Transparent)
-            .border(if (chosen && !dark) 1.5.dp else 1.dp, border, shape)
-            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp).testTag(tag),
+        modifier.heightIn(min = REauSpace.touch).clip(shape).background(if (chosen) colors.primary else colors.surfaceVariant)
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label, maxLines = 2, textAlign = TextAlign.Center,
-            color = if (chosen && dark) colors.primary else colors.onSurface,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 13.5.sp, fontWeight = if (chosen && !dark) FontWeight.SemiBold else FontWeight.Medium,
-            ),
+            color = if (chosen) colors.onPrimary else colors.onSurface,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
         )
     }
 }
 
-/** The field itself: Grafite, Ouro suave border (Ouro when focused), mono text; the eye shows a password. */
+/** The field itself: inset grey on the card, no border until it is focused (then the theme's fill), mono text; the eye shows a password. */
 @Composable
 internal fun Field(value: String, onChange: (String) -> Unit, tag: String, password: Boolean) {
     val colors = MaterialTheme.colorScheme
@@ -132,7 +126,7 @@ internal fun Field(value: String, onChange: (String) -> Unit, tag: String, passw
     val shape = MaterialTheme.shapes.small
     Box(
         Modifier.fillMaxWidth().height(48.dp).clip(shape).background(colors.background)
-            .border(if (focused) 1.5.dp else 1.dp, if (focused) colors.primary else hairline(0.3f), shape),
+            .border(1.5.dp, if (focused) colors.primary else Color.Transparent, shape),
         contentAlignment = Alignment.CenterStart,
     ) {
         BasicTextField(
@@ -154,20 +148,15 @@ internal fun Field(value: String, onChange: (String) -> Unit, tag: String, passw
     }
 }
 
-/** A row's outlined button; a [RowAction.danger] one in red. */
+/** A row's button: a grey pill; a [RowAction.danger] one with red letters and icon. */
 @Composable
 internal fun RowButton(action: RowAction) {
-    val dark = LocalREauDark.current
     val colors = MaterialTheme.colorScheme
-    val border = when {
-        action.danger -> colors.error.copy(alpha = if (dark) 0.6f else 1f)
-        else -> hairline(0.5f)
-    }
-    val ink = if (action.danger && dark) colors.error else colors.onSurface
-    OutlinedButton(
-        action.onClick, Modifier.heightIn(min = REauSpace.touch).testTag(action.tag), shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, border), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = ink),
+    val ink = if (action.danger) colors.error else colors.onSurface
+    Button(
+        action.onClick, Modifier.heightIn(min = REauSpace.touch).testTag(action.tag), shape = REauPill, elevation = null,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceVariant, contentColor = ink),
     ) {
         action.icon?.let {
             MsIcon(it, 18.dp, if (action.danger) colors.error else ink)

@@ -8,10 +8,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.reau.app.R
 import com.reau.app.ui.theme.LocalREauDark
 import com.reau.app.ui.theme.LocalREauStatus
+import com.reau.app.ui.theme.REauPill
 
 /** A Material Symbols Rounded icon (res/drawable/ic_ms_*, inside the APK) at [size], in [tint]. */
 @Composable
@@ -95,32 +95,34 @@ fun StatusIcon(kind: StatusKind, size: Dp, modifier: Modifier = Modifier) {
     MsIcon(kind.icon(), size, kind.color(), modifier.graphicsLayer { rotationZ = turn?.value ?: 0f })
 }
 
-/** Ouro suave at [darkAlpha] in the dark theme; solid in the light one, where every thin border is solid. */
+/**
+ * A thin line's colour (the Soft redesign has almost none: cards carry no border). [darkAlpha] still says how much the line must show:
+ * under 0.4 the faint line between rows ([androidx.compose.material3.ColorScheme.outlineVariant]), from 0.4 the outline of a control.
+ * [lightAlpha] is kept for the callers; both themes use solid colours.
+ */
+@Suppress("UNUSED_PARAMETER") // the callers' second value is from before the redesign; the line no longer depends on it
 @Composable
 fun hairline(darkAlpha: Float, lightAlpha: Float = 1f): Color =
-    MaterialTheme.colorScheme.secondary.copy(alpha = if (LocalREauDark.current) darkAlpha else lightAlpha)
+    if (darkAlpha >= STRONG_LINE) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant
 
-/** An accent icon on a surface: Ouro in the dark theme, Grafite in the light one (gold is never an icon on Marfim). */
+private const val STRONG_LINE = 0.4f
+
+/** An accent icon on a surface: lime at night, ink in the day (lime is never an icon on the light canvas). */
 @Composable
 fun accentTint(): Color = if (LocalREauDark.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
 
-/**
- * The brand mark's gold on a surface (the "au" and the crown): the Ouro of the main button, in both themes (1.7:1 on
- * Marfim, by design).
- */
+/** The brand mark's accent on a surface (the "au" and the crown): the main button's colour, lime at night and ink in the day. */
 @Composable
 fun brandGold(): Color = MaterialTheme.colorScheme.primary
 
-/** The "NA HORA" chip: the setting takes effect at once, with the projection on. */
+/** The "NA HORA" chip: the setting takes effect at once, with the projection on. A lime pill with ink letters, as the reference's badges. */
 @Composable
 fun NowChip(modifier: Modifier = Modifier) {
-    val dark = LocalREauDark.current
-    val shape = RoundedCornerShape(4.dp)
     Text(
         stringResource(R.string.now_chip),
         style = MaterialTheme.typography.labelSmall,
-        color = if (dark) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.border(1.dp, hairline(0.6f), shape).padding(horizontal = 5.dp, vertical = 2.dp),
+        color = MaterialTheme.colorScheme.onTertiary,
+        modifier = modifier.background(MaterialTheme.colorScheme.tertiary, REauPill).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 

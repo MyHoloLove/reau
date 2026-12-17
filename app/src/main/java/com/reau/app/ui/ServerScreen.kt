@@ -99,7 +99,7 @@ private fun NetworkCard(state: MainUiState) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
         GroupLabel(null, stringResource(R.string.server_group_network))
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainer).border(1.dp, hairline(0.22f), shape).padding(16.dp)
+            Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainer).padding(16.dp)
                 .testTag("server_status_card"),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

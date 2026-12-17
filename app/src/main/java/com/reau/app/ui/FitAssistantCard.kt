@@ -54,7 +54,7 @@ internal fun FitAssistantCard(s: REauSettings, change: (REauSettings) -> Unit, s
     val shape = MaterialTheme.shapes.medium
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainer).border(1.dp, colors.primary, shape).padding(CARD_PADDING)
+        Modifier.fillMaxWidth().clip(shape).background(colors.tertiaryContainer).padding(CARD_PADDING)
             .testTag("fit_assistant"),
         verticalArrangement = Arrangement.spacedBy(CARD_GAP),
     ) {

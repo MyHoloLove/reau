@@ -6,7 +6,6 @@ package com.reau.app.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.reau.app.R
 
 /**
- * A group of the settings: the [icon] and [title] as a label, then a Carvão card with the [rows], a thin line between
+ * A group of the settings: the [icon] and [title] as a label, then a white card (no border) with the [rows], a faint line between
  * each two.
  */
 @Composable
@@ -51,25 +50,25 @@ fun SettingsGroup(@DrawableRes icon: Int?, title: String?, rows: List<@Composabl
     val shape = MaterialTheme.shapes.large
     Column(modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (title != null) GroupLabel(icon, title)
-        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
             rows.forEachIndexed { i, row ->
-                if (i > 0) HorizontalDivider(thickness = 1.dp, color = hairline(0.14f, 0.6f))
+                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 1.dp, color = hairline(0.14f))
                 row()
             }
         }
     }
 }
 
-/** A group's label: a small icon and the title in spaced capitals. */
+/** A group's label: a small icon and the title, small and muted, in sentence case (the reference's "Worked this week"). */
 @Composable
 fun GroupLabel(@DrawableRes icon: Int?, title: String, modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier.padding(horizontal = 4.dp).semantics { heading() },
+        modifier.padding(horizontal = 8.dp).semantics { heading() },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         icon?.let { MsIcon(it, 18.dp, ink) }
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = ink)
+        Text(title, style = MaterialTheme.typography.labelMedium, color = ink)
     }
 }
 

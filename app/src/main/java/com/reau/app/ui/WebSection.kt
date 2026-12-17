@@ -82,7 +82,7 @@ internal fun WebSection(s: REauSettings, projectionOn: Boolean = true, dashInUse
                 },
             )
         }
-        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
             if (projectionOn) {
                 SettingSwitch(R.string.web_view_title, R.string.web_view_sub, R.string.web_view_long, s.webView, "web_view") {
                     if (WebSwitch.needsConfirmation(it, projectionOn, dashInUse)) asking = true else change(s.copy(webView = it))
@@ -135,7 +135,7 @@ internal fun AudioSection(s: REauSettings, change: (REauSettings) -> Unit) {
     val shape = MaterialTheme.shapes.large
     Column(verticalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
         GroupLabel(null, stringResource(R.string.server_group_sound))
-        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, hairline(0.18f), shape)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
             WebAudioChoice(s, change)
         }
     }
