@@ -1024,4 +1024,11 @@
     <string name="warn_aa_repair_title">Android Auto अटक गया</string>
     <string name="aa_repair_warning">USB बदलने के बाद (केबल या चार्जर) Android Auto ने जवाब देना बंद कर दिया। बटन दबाएँ, फिर Android Auto की डेवलपर सेटिंग्स में ⋮ पर टैप करके \"Stop head unit server\" चुनें, फिर ⋮ और \"Start head unit server\" (\"Exit developer mode\" नहीं, जो ठीक उसके नीचे है)। REau अपने आप फिर जुड़ जाता है।</string>
     <string name="lock_aa_repair">Android Auto अटक गया। बाइक रोकें और ठीक करने के लिए अनलॉक करें।</string>
+    <string name="dash_view_title">डैश व्यू</string>
+    <string name="dash_view_sub">गोल डैश पर Android Auto कैसे दिखता है। बदलने पर Android Auto फिर से जुड़ता है</string>
+    <string name="dash_view_info">क्लासिक वही फ़िट इस्तेमाल करता है जो आपने Android Auto स्क्रीन पर सेट किया है; फ़िल Android Auto को गुंबद के आकार में घुमावदार किनारे तक बनाता है, जहाँ घुमाव उसके बटन काट सकता है। सेफ़ एरिया पूरे Android Auto को उस सबसे बड़े आयत में रखता है जिसे आप पूरा देखते हैं, और आसपास का ग्लास गहरा रहता है। कर्व्ड पूरे Android Auto को ग्लास पर किनारे से किनारे तक मोड़ता है, और यही अकेला है जो मोड़ वाली रिंग बदलने पर फिर से नहीं जुड़ता।</string>
+    <string name="dash_view_classic">क्लासिक</string>
+    <string name="dash_view_fill">फ़िल</string>
+    <string name="dash_view_safe">सेफ़ एरिया</string>
+    <string name="dash_view_curved">कर्व्ड</string>
 </resources>

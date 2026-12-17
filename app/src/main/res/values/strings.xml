@@ -1081,4 +1081,11 @@
     <string name="warn_aa_repair_title">Android Auto froze</string>
     <string name="aa_repair_warning">Android Auto stopped answering after the USB changed (the cable or the charger). Tap the button, then in Android Auto’s developer settings tap ⋮ and choose \"Stop head unit server\", then ⋮ and \"Start head unit server\" (not \"Exit developer mode\", which is right below). REau connects again by itself.</string>
     <string name="lock_aa_repair">Android Auto froze. Stop the bike and unlock to fix it.</string>
+    <string name="dash_view_title">Dash view</string>
+    <string name="dash_view_sub">How Android Auto sits on the round dash. A change reconnects Android Auto</string>
+    <string name="dash_view_info">Classic uses the fit you set on the Android Auto screen; Fill draws Android Auto in the dome’s shape to the curved edge, where the curve may cut its buttons. Safe area lays all of Android Auto inside the largest rectangle you see whole, with the glass around it dark. Curved bends all of Android Auto onto the glass, edge to edge, and is the only one that does not reconnect when the maneuver ring changes.</string>
+    <string name="dash_view_classic">Classic</string>
+    <string name="dash_view_fill">Fill</string>
+    <string name="dash_view_safe">Safe area</string>
+    <string name="dash_view_curved">Curved</string>
 </resources>

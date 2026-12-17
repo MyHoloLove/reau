@@ -44,6 +44,8 @@ object DashMask {
         val bubble: Ring,
         /** The black bands over the dash's frame ([FrameFit.Cover]), on the screen and within the picture. */
         val covers: List<Box> = emptyList(),
+        /** With the round glass layout, where Android Auto keeps its buttons ([RoundGlass.safeRect]); null without it. */
+        val safe: Box? = null,
     ) {
         /** What of the picture the rider can see: inside the frame, the content and the glass. */
         val shownBox: Box get() = picture.meet(frame).meet(content)
@@ -65,6 +67,7 @@ object DashMask {
     fun of(
         mapping: FrameFit.Mapping, sourceW: Int, sourceH: Int, canvasW: Int, canvasH: Int,
         area: com.reau.app.dash.DashConfig.FrameSize = com.reau.app.dash.DashConfig.FULL_FRAME,
+        safe: RectPx? = null,
     ): Mask? {
         val view = CompositorMath.previewViewport(sourceW, sourceH, canvasW, canvasH)
         if (view.empty || mapping.dest.empty) return null // no screen yet, or an empty fit
@@ -92,6 +95,7 @@ object DashMask {
             glass = Ring(x(DashGlass.CENTER_X.toFloat()), y(DashGlass.CENTER_Y.toFloat()), DashGlass.RADIUS * perDashPixel),
             bubble = Ring(x(BUBBLE_X), y(BUBBLE_Y), BUBBLE_R * perDashPixel),
             covers = covers,
+            safe = safe?.let { Box(x(it.x.toFloat()), y(it.y.toFloat()), x(it.right.toFloat()), y(it.bottom.toFloat())) },
         )
     }
 }

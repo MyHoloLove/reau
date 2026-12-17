@@ -56,6 +56,7 @@ internal class CompositorGl {
 
     // The variants of the reduction filter: one more program, built the first time one is asked for.
     private var filterProgram = 0
+    private var curvedProgram = 0
     private var inputW = 1
     private var inputH = 1
 
@@ -644,6 +645,67 @@ internal class CompositorGl {
         return filterProgram
     }
 
+    /**
+     * The curved picture ([DomeWarp]): Android Auto's screen ([window], its content inside the decoded picture) bent row by row onto the
+     * whole output, the dash's bubble avoided with [bubble] and the side bar ([railShare] of the screen) kept at its width. The shader is
+     * [DomeWarp.source] on the GPU, one pixel at a time.
+     */
+    fun drawCurved(window: CompositorMath.TexWindow, bubble: Boolean, railShare: Float) {
+        EGL14.eglMakeCurrent(eglDisplay, windowSurface, windowSurface, eglContext)
+        GLES20.glViewport(0, 0, outputW, outputH)
+        GLES20.glClearColor(0f, 0f, 0f, 1f)
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        curvedQuad(window, bubble, railShare, RectPx(0, 0, outputW, outputH), outputW, outputH)
+    }
+
+    /**
+     * The phone's preview as the dash will show it with the curved picture ([drawCurved]): the bent [window] drawn in [viewport] (the dash's
+     * frame on the preview, rows from the bottom) of a [canvasW]×[canvasH] preview, for a picture of [areaW]×[areaH] dash pixels.
+     */
+    @Suppress("LongParameterList") // the preview's size and place, the picture and the curve: all are needed
+    fun drawPreviewCurved(
+        canvasW: Int, canvasH: Int, viewport: RectPx, window: CompositorMath.TexWindow, curve: DomeCurve, areaW: Int, areaH: Int,
+    ): Boolean {
+        if (!EGL14.eglMakeCurrent(eglDisplay, previewSurface, previewSurface, eglContext)) return false
+        EGL14.eglSwapInterval(eglDisplay, 0)
+        GLES20.glViewport(0, 0, canvasW, canvasH)
+        GLES20.glClearColor(0f, 0f, 0f, 1f)
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        curvedQuad(window, curve.bubble, curve.railShare, viewport, areaW, areaH)
+        return EGL14.eglSwapBuffers(eglDisplay, previewSurface)
+    }
+
+    @Suppress("LongParameterList") // the picture, the curve, where it goes and the picture's size in dash pixels
+    private fun curvedQuad(window: CompositorMath.TexWindow, bubble: Boolean, railShare: Float, viewport: RectPx, areaW: Int, areaH: Int) {
+        GLES20.glViewport(viewport.x, viewport.y, viewport.w, viewport.h)
+        surfaceTexture?.getTransformMatrix(texMatrix)
+        if (curvedProgram == 0) curvedProgram = buildProgram(CURVED_VERTEX_SOURCE, CURVED_FRAGMENT_SOURCE)
+        val prog = curvedProgram
+        GLES20.glUseProgram(prog)
+        val position = GLES20.glGetAttribLocation(prog, "aPosition")
+        val texCoord = GLES20.glGetAttribLocation(prog, "aTexCoord")
+        quad.position(0)
+        GLES20.glVertexAttribPointer(position, 2, GLES20.GL_FLOAT, false, QUAD_STRIDE, quad)
+        GLES20.glEnableVertexAttribArray(position)
+        quad.position(2)
+        GLES20.glVertexAttribPointer(texCoord, 2, GLES20.GL_FLOAT, false, QUAD_STRIDE, quad)
+        GLES20.glEnableVertexAttribArray(texCoord)
+        fun u(name: String) = GLES20.glGetUniformLocation(prog, name)
+        GLES20.glUniformMatrix4fv(u("uTexMatrix"), 1, false, texMatrix, 0)
+        GLES20.glUniform4f(u("uWindow"), window.offsetU, window.offsetV, window.scaleU, window.scaleV)
+        GLES20.glUniform2f(u("uArea"), areaW.toFloat(), areaH.toFloat())
+        GLES20.glUniform3f(u("uGlass"), DashGlass.CENTER_X.toFloat(), DashGlass.CENTER_Y.toFloat(), DashGlass.RADIUS - DomeWarp.EDGE)
+        GLES20.glUniform4f(u("uRows"), DomeWarp.TOP, DashGlass.USABLE_BOTTOM.toFloat(), areaW.toFloat(), if (bubble) 1f else 0f)
+        GLES20.glUniform4f(u("uBubble"), DashMask.BUBBLE_X, DashMask.BUBBLE_Y, DashMask.BUBBLE_R + DomeWarp.BUBBLE_PAD, DomeWarp.BUBBLE_RAMP)
+        GLES20.glUniform1f(u("uJoin"), DomeWarp.BUBBLE_JOIN)
+        GLES20.glUniform3f(u("uRail"), railShare, railShare * areaW, DomeWarp.RAIL_MAX_SHARE)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(position)
+        GLES20.glDisableVertexAttribArray(texCoord)
+    }
+
     /** Hands the drawn frame to the encoder with presentation time [stampMs]. False if the surface refused it. */
     fun post(stampMs: Long): Boolean {
         EGLExt.eglPresentationTimeANDROID(eglDisplay, windowSurface, stampMs * NS_PER_MS)
@@ -684,6 +746,75 @@ internal class CompositorGl {
                 float v = uWindow.y + aTexCoord.y * uWindow.w;
                 vTexCoord = (uTexMatrix * vec4(u, v, 0.0, 1.0)).xy;
                 vPicture = vec2(u, v); // where in Android Auto's picture, 0 to 1 inside it
+            }
+        """.trimIndent()
+
+        // The curved picture (DomeWarp): vDest is the output pixel, rows counted from the top, as DomeWarp counts them.
+        val CURVED_VERTEX_SOURCE = """
+            uniform vec2 uArea;
+            attribute vec4 aPosition;
+            attribute vec4 aTexCoord;
+            varying vec2 vDest;
+            void main() {
+                gl_Position = aPosition;
+                vDest = vec2(aTexCoord.x * uArea.x, (1.0 - aTexCoord.y) * uArea.y);
+            }
+        """.trimIndent()
+
+        // DomeWarp.source, one pixel at a time: the row's visible span (the glass's chord, bent around the dash's bubble when it is on), the
+        // side bar kept at its width at the span's right, the map taking the rest; the row of Android Auto's screen at the same height.
+        val CURVED_FRAGMENT_SOURCE = """
+            #extension GL_OES_EGL_image_external : require
+            #ifdef GL_FRAGMENT_PRECISION_HIGH
+            precision highp float;
+            #else
+            precision mediump float;
+            #endif
+            varying vec2 vDest;
+            uniform samplerExternalOES sTexture;
+            uniform mat4 uTexMatrix;
+            uniform vec4 uWindow;   // Android Auto's content in the decoded picture: offset u, offset v (rows from the bottom), scale u, scale v
+            uniform vec3 uGlass;    // centre x, centre y, radius less the edge
+            uniform vec4 uRows;     // first row, floor, the picture's width, bubble on (1) or off (0)
+            uniform vec4 uBubble;   // centre x, centre y, radius with its pad, rows of the bend above it
+            uniform float uJoin;    // rows below the bubble's top where the bend joins its edge
+            uniform vec3 uRail;     // the side bar's share of the screen, its width on the dash, the most of a row it may take
+            void main() {
+                float x = vDest.x;
+                float y = vDest.y;
+                if (y < uRows.x || y >= uRows.y) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+                float d = y - uGlass.y;
+                float h = sqrt(max(0.0, uGlass.z * uGlass.z - d * d));
+                float left = uGlass.x - h;
+                float right = min(uRows.z, uGlass.x + h);
+                if (uRows.w > 0.5) {
+                    float r2 = uBubble.z * uBubble.z;
+                    float top = uBubble.y - uBubble.z;
+                    float from = top - uBubble.w;
+                    float join = top + uJoin;
+                    float hold = uBubble.y + uBubble.z - uJoin; // near its bottom the edge turns vertical: held from there
+                    float e = min(y, hold) - uBubble.y;
+                    float edgeHere = uBubble.x + sqrt(max(0.0, r2 - e * e));
+                    if (y >= from && y < join) {
+                        float ej = join - uBubble.y;
+                        float edgeJoin = uBubble.x + sqrt(max(0.0, r2 - ej * ej));
+                        float t = (y - from) / (join - from);
+                        float s = t * t * (3.0 - 2.0 * t);
+                        float bent = max(left, left + (edgeJoin - left) * s);
+                        left = y >= top ? max(bent, edgeHere) : bent;
+                    } else if (y >= join) {
+                        left = max(left, edgeHere);
+                    }
+                }
+                float width = right - left;
+                if (width < 4.0 || x < left || x > right) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+                float railW = min(uRail.y, width * uRail.z);
+                float mapW = width - railW;
+                float pos = x - left;
+                float u = (pos < mapW || railW <= 0.0) ? pos / mapW * (1.0 - uRail.x) : (1.0 - uRail.x) + (pos - mapW) / railW * uRail.x;
+                float v = (y - uRows.x) / (uRows.y - uRows.x);
+                vec2 pic = vec2(uWindow.x + clamp(u, 0.0, 1.0) * uWindow.z, uWindow.y + (1.0 - clamp(v, 0.0, 1.0)) * uWindow.w);
+                gl_FragColor = texture2D(sTexture, (uTexMatrix * vec4(pic, 0.0, 1.0)).xy);
             }
         """.trimIndent()
 

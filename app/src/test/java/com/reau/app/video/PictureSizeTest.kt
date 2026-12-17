@@ -148,7 +148,8 @@ class PictureSizeTest {
         assertTrue("the picture, in its own viewport", gl.contains("drawQuad(window, viewport)"))
         assertTrue("the rider's cover, in the output's pixels", gl.contains("GLES20.glScissor(r.x, r.y, r.w, r.h)"))
         assertTrue("the overlays, the ring, the legend: the output's size", gl.contains("CompositorMath.overlayQuad(RectPx(x, y, width, height), outputW, outputH)"))
-        assertEquals("the overlays and the clear cover the whole output", 2, Regex("""glViewport\(0, 0, outputW, outputH\)""").findAll(gl).count())
+        // The third: the curved picture (DomeWarp), which is drawn over the whole output too.
+        assertEquals("the overlays, the clear and the curved picture cover the whole output", 3, Regex("""glViewport\(0, 0, outputW, outputH\)""").findAll(gl).count())
         assertFalse("no draw for the dash is left at the frame's own size", gl.contains("glViewport(0, 0, DashGlass.FRAME_W, DashGlass.FRAME_H)"))
         assertTrue("the small copy of the look keeps its own size", gl.contains("drawQuad(WHOLE_PICTURE, RectPx(0, 0, PictureLook.SAMPLE_W, PictureLook.SAMPLE_H), LOOK_FILTER)"))
     }
@@ -304,9 +305,10 @@ class PictureSizeTest {
     @Test
     fun `the settings screens make the mask, the counters and the check of the fit for the settings' own area`() {
         for (file in listOf("PanelMask", "StatsOverlayPreview", "ButtonOverlayPreview")) {
-            assertTrue(file, source("ui/components/$file.kt").contains("size.width.toInt(), size.height.toInt(), mask.area)"))
+            assertTrue(file, source("ui/components/$file.kt").contains("size.width.toInt(), size.height.toInt(), mask.area"))
         }
-        assertTrue(source("MainActivity.kt").contains("com.reau.app.aa.AaVideo.HEIGHT, settings.frameSize) {"))
+        // The round glass layout added the safe rectangle after the area (PanelMask passes it on); the area is still the settings' own.
+        assertTrue(source("MainActivity.kt").contains("com.reau.app.aa.AaVideo.HEIGHT, settings.frameSize,"))
         assertTrue(source("ui/FitPanel.kt").contains("FrameFit.problems(mapping, AaVideo.WIDTH, AaVideo.HEIGHT, s.frameSize)"))
         val mask = source("ui/AaScreenMask.kt")
         assertTrue("a mask made without an area is the dash's own frame", mask.contains("val area: com.reau.app.dash.DashConfig.FrameSize = com.reau.app.dash.DashConfig.FULL_FRAME,"))

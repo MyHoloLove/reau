@@ -15,6 +15,24 @@ enum class Fit {
     CROP,
 }
 
+/**
+ * How Android Auto sits on the dash's round glass: every view REau has had (12/2026), to switch between. All but [CLASSIC] have Android
+ * Auto draw in the dome's own shape ([com.reau.app.video.RoundGlass]) and take the place of the fits.
+ */
+enum class DashView {
+    /** The fits of the Android Auto screen (whole image or centre crop), as REau always did. */
+    CLASSIC,
+
+    /** Android Auto fills the dome to its curved edge; its buttons are asked to keep to the safe rectangle (stable insets), which Android Auto 18.1 ignores. */
+    FILL,
+
+    /** Android Auto lays all of its screen out inside the safe rectangle (content insets); the glass around it stays dark. */
+    SAFE_AREA,
+
+    /** Android Auto's whole screen bent row by row onto the glass, edge to edge ([com.reau.app.video.DomeWarp]). */
+    CURVED,
+}
+
 /** Where Android Auto's sound goes while the browser switch is on: the phone only, the browser only, or both. */
 enum class WebAudioMode { PHONE, BROWSER, BOTH }
 

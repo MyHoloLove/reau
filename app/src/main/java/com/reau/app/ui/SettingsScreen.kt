@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.reau.app.R
 import com.reau.app.settings.AppLanguage
 import com.reau.app.settings.AppLanguages
+import com.reau.app.settings.DashView
 import com.reau.app.settings.MapTheme
 import com.reau.app.settings.REauSettings
 import com.reau.app.ui.components.Info
@@ -189,12 +190,38 @@ private fun MapGroup(s: REauSettings, change: (REauSettings) -> Unit) {
 }
 
 /**
+ * How Android Auto sits on the round glass: every view REau has had (settings/SettingsModels.kt, DashView). Told to Android Auto when its
+ * session begins: a change starts a new one (LiveTuning).
+ */
+@Composable
+private fun DashViewRow(s: REauSettings, change: (REauSettings) -> Unit) {
+    val views = DashView.entries
+    SegmentedRow(
+        stringResource(R.string.dash_view_title),
+        views.map { stringResource(dashViewLabel(it)) to "dash_view_${it.name.lowercase()}" },
+        views.indexOf(s.dashView), { change(s.copy(dashView = views[it])) },
+        sub = stringResource(R.string.dash_view_sub),
+        info = Info(stringResource(R.string.dash_view_title), stringResource(R.string.dash_view_info)),
+        tag = "dash_view",
+    )
+}
+
+/** A dash view's short name on its segment. */
+private fun dashViewLabel(view: DashView): Int = when (view) {
+    DashView.CLASSIC -> R.string.dash_view_classic
+    DashView.FILL -> R.string.dash_view_fill
+    DashView.SAFE_AREA -> R.string.dash_view_safe
+    DashView.CURVED -> R.string.dash_view_curved
+}
+
+/**
  * What the dash shows besides the picture: the phone's state, who calls, the song and the album's picture. The
  * manoeuvre, the distance and the real route (time left, the turn after the next) are not here: they are always on.
  */
 @Composable
 private fun OnDashGroup(s: REauSettings, change: (REauSettings) -> Unit) {
     SettingsGroup(R.drawable.ic_ms_speed, stringResource(R.string.group_on_dash), listOf<@Composable () -> Unit>(
+        { DashViewRow(s, change) },
         // The phone's real battery, GPS and signal.
         {
             SettingSwitch(

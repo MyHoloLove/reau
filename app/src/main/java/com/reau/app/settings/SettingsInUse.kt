@@ -24,7 +24,7 @@ object SettingsInUse {
         "infoRingInPlace", "infoTitle",
         "maneuverRing", "webView", "webTouch", "webAudio",
         "videoFrame",
-        "announceMotorcycle",
+        "announceMotorcycle", "dashView",
         "lockMode",
     )
 

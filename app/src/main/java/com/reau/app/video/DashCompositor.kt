@@ -102,6 +102,12 @@ class DashCompositor(private val log: (String) -> Unit) {
     /** Whether the net's class and confidence go to the ride log (the debug build only; a test may set it). */
     @Volatile var auditLooks: Boolean = com.reau.app.BuildConfig.DEBUG
 
+    /** The curved picture ([DomeWarp]): set, Android Auto's screen is bent onto the round glass instead of placed by the mapping's rectangle. */
+    @Volatile var curve: DomeCurve? = null
+
+    /** With [curve] and the dash mask on, the phone's preview shows the picture bent as the dash shows it (the mask is the dash's simulation). */
+    @Volatile var curvePreview: Boolean = false
+
     /** Where the Android Auto decoder renders. Valid after [start]. */
     @Volatile var inputSurface: Surface? = null
         private set
@@ -834,7 +840,8 @@ class DashCompositor(private val log: (String) -> Unit) {
             if (overlay.on) gl.drawOverlay(overlay.x, overlay.y)
             if (buttonOverlay.on) gl.drawButton(buttonOverlay.x, buttonOverlay.y)
         } else {
-            gl.draw(window.takeIf { hasImage }, viewport)
+            val bent = curve
+            if (bent != null && hasImage) gl.drawCurved(window, bent.bubble, bent.railShare) else gl.draw(window.takeIf { hasImage }, viewport)
             gl.fillBlack(cover)
             if (overlay.on) gl.drawOverlay(overlay.x, overlay.y)
             if (buttonOverlay.on) gl.drawButton(buttonOverlay.x, buttonOverlay.y)
@@ -885,8 +892,27 @@ class DashCompositor(private val log: (String) -> Unit) {
     }
 
     /** The phone's preview, after the dash's frame; a failure switches the preview off, never the dash. */
+    /** The dash's frame on the preview ([view]: Android Auto's picture there): the part of the picture the fit takes, as a viewport (rows from the bottom). */
+    private fun previewDash(view: RectPx): RectPx {
+        val src = fitInUse?.source ?: RectPx(0, 0, sourceW, sourceH)
+        val kx = view.w.toDouble() / sourceW
+        val ky = view.h.toDouble() / sourceH
+        return RectPx(
+            view.x + Math.round(src.x * kx).toInt(), view.y + Math.round((sourceH - src.bottom) * ky).toInt(),
+            Math.round(src.w * kx).toInt(), Math.round(src.h * ky).toInt(),
+        )
+    }
+
     private fun drawPreview() {
-        val shown = runCatching { gl.drawPreview(previewW, previewH, CompositorMath.previewViewport(sourceW, sourceH, previewW, previewH)) }
+        val bent = curve.takeIf { curvePreview }
+        val view = CompositorMath.previewViewport(sourceW, sourceH, previewW, previewH)
+        val shown = runCatching {
+            if (bent != null) {
+                gl.drawPreviewCurved(previewW, previewH, previewDash(view), window, bent, area.width, area.height)
+            } else {
+                gl.drawPreview(previewW, previewH, view)
+            }
+        }
         if (shown.getOrDefault(false)) return
         runCatching { gl.detachPreview() }
         val error = shown.exceptionOrNull()

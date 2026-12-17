@@ -223,10 +223,39 @@ class ServiceDiscoveryResponse(config: AaConfig) :
                         marginWidth = config.margins.marginW
                         marginHeight = config.margins.marginH
                         videoCodecType = Media.MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP
+                        if (config.stableInsets != null || config.contentInsets != null) {
+                            val bytes = uiConfig(config.margins, config.contentInsets, config.stableInsets).toByteString()
+                            val field = UnknownFieldSet.Field.newBuilder().addLengthDelimited(bytes).build()
+                            setUnknownFields(UnknownFieldSet.newBuilder().addField(UI_CONFIG_FIELD, field).build()) // 11: ui_config
+                        }
                     },
                 )
             }.build()
         }.build()
+
+        /** Field 11 of VideoConfiguration, ui_config (opencardev/aasdk, aa-proxy-rs, headunit-revived and AARE agree on the number). */
+        private const val UI_CONFIG_FIELD = 11
+
+        /**
+         * The round glass views' UiConfig: the [margins] again, split as Android Auto splits margin_width and margin_height (the odd pixel to
+         * the right and the bottom: newer Android Auto reads the margins from here as soon as the field is present, so they must agree), the
+         * [content] insets (none: zeros) and the [stable] ones (none: the content ones). Stable insets alone were ignored by Android Auto 18.1
+         * and Google Maps (17/12/2026); content insets put the map, its buttons and the side bar inside the rectangle. No theme: Android
+         * Auto keeps its own.
+         */
+        internal fun uiConfig(
+            margins: com.reau.app.video.AaMargins, content: com.reau.app.video.RoundGlass.Insets?, stable: com.reau.app.video.RoundGlass.Insets?,
+        ): Media.UiConfig {
+            fun box(top: Int, bottom: Int, left: Int, right: Int) =
+                Media.Insets.newBuilder().setTop(top).setBottom(bottom).setLeft(left).setRight(right).build()
+            val left = margins.marginW / 2
+            val top = margins.marginH / 2
+            return Media.UiConfig.newBuilder()
+                .setMargins(box(top, margins.marginH - top, left, margins.marginW - left))
+                .setContentInsets(content?.let { box(it.top, it.bottom, it.left, it.right) } ?: box(0, 0, 0, 0))
+                .setStableContentInsets((stable ?: content)?.let { box(it.top, it.bottom, it.left, it.right) } ?: box(0, 0, 0, 0))
+                .build()
+        }
 
         /** The keys and the wheel; with [AaConfig.touch], also a touch screen the size of the video (off: bytes as before). */
         private fun input(config: AaConfig): Control.Service = Control.Service.newBuilder().apply {

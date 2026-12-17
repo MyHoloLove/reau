@@ -10,6 +10,7 @@ import com.reau.app.video.AaMargins
 import com.reau.app.video.ButtonOverlay
 import com.reau.app.video.FrameFit
 import com.reau.app.video.RectPx
+import com.reau.app.video.RoundGlass
 import com.reau.app.video.StatsOverlay
 
 /**
@@ -296,6 +297,14 @@ data class REauSettings(
      */
     val announceMotorcycle: Boolean = true,
     /**
+     * "Vista do painel" (12/2026): how Android Auto sits on the round glass, [DashView.CLASSIC] (the fits) by default. The others have Android
+     * Auto draw in the dome's box ([aaMargins]) and take the place of the fits ([mapping], [navMapping]): [DashView.FILL] and
+     * [DashView.SAFE_AREA] tell it the safe rectangle ([viewInsets]), [DashView.CURVED] has the compositor bend its screen onto the glass
+     * ([curve]). A change of view starts a new Android Auto session ([com.reau.app.service.LiveTuning]); so does the bubble ([maneuverRing])
+     * with the insets, while the curve is bent again at once.
+     */
+    val dashView: DashView = DashView.CLASSIC,
+    /**
      * "Modo de bloqueio do REau", an official feature since 0.4.1 (it was a test of the 0.3.9x builds): one switch for the whole function. Its default depends on the phone's
      * maker since 0.4.1 ([lockModeDefault]: on for the makers of the list, off for the others; 0.3.100 had it on for all), which the store applies when nothing was chosen
      * ([SettingsStore]); the value here is the one of a phone that is not of the list. On, it shows the main screen's button
@@ -341,8 +350,37 @@ data class REauSettings(
             zoom = p.zoom, cover = p.cover,
         )
 
+    /** Whether Android Auto draws in the dome's own shape: every [dashView] but the classic fits. */
+    val domeShaped: Boolean get() = dashView != DashView.CLASSIC
+
+    /** The margins Android Auto is told: the dome's shape with [domeShaped], else the rider's own. */
+    val aaMargins: AaMargins
+        get() = if (domeShaped) RoundGlass.margins(AaVideo.WIDTH, AaVideo.HEIGHT, frameSize) else AaMargins(marginW, marginH)
+
     /** The part of Android Auto's frame left by the margins, where the fit takes the picture from. */
-    val content: RectPx get() = AaMargins(marginW, marginH).contentRect(AaVideo.WIDTH, AaVideo.HEIGHT)
+    val content: RectPx get() = aaMargins.contentRect(AaVideo.WIDTH, AaVideo.HEIGHT)
+
+    /**
+     * With [DashView.CURVED], how the compositor bends Android Auto's screen onto the glass: around the dash's bubble while [maneuverRing] is on,
+     * the side bar at its width for the [density] Android Auto draws at; else null.
+     */
+    val curve: com.reau.app.video.DomeCurve?
+        get() = if (dashView == DashView.CURVED) {
+            com.reau.app.video.DomeCurve(maneuverRing, com.reau.app.video.DomeWarp.railShare(density, AaVideo.WIDTH))
+        } else {
+            null
+        }
+
+    /** The safe rectangle of [DashView.FILL] and [DashView.SAFE_AREA] (clear of the dash's bubble while [maneuverRing] is on); else null. */
+    val safeRect: RectPx?
+        get() = if (dashView == DashView.FILL || dashView == DashView.SAFE_AREA) RoundGlass.safeRect(frameSize, avoidBubble = maneuverRing) else null
+
+    /** The insets Android Auto is told, as (content, stable): the safe rectangle as stable insets for [DashView.FILL], as both for [DashView.SAFE_AREA]. */
+    val viewInsets: Pair<RoundGlass.Insets?, RoundGlass.Insets?>
+        get() {
+            val insets = safeRect?.let { RoundGlass.stableInsets(content, frameSize, it) }
+            return (if (dashView == DashView.SAFE_AREA) insets else null) to insets
+        }
 
 
     /** The weather is fetched and kept for the dash's temperature and icon ([dashWeather]) or for the info ring ([infoRing]). */
@@ -378,10 +416,12 @@ data class REauSettings(
     val soundOnPhoneViaReau: Boolean get() = audioSinks && (webAudio == WebAudioMode.BOTH || !webView)
 
     val aaConfig: AaConfig get() = AaConfig(
-        density, AaMargins(marginW, marginH), navigation = maneuverData, touch = phoneTouch, audio = audioSinks,
+        density, aaMargins, navigation = maneuverData, touch = phoneTouch, audio = audioSinks,
         media = dashMusic, phone = dashCaller,
         protocolMinor = if (aaNewProtocol) com.reau.app.aa.Messages.MINOR_NEWER else com.reau.app.aa.Messages.MINOR_DEFAULT,
         motorcycle = announceMotorcycle,
+        contentInsets = viewInsets.first,
+        stableInsets = viewInsets.second,
     )
 
     /**
@@ -391,6 +431,7 @@ data class REauSettings(
     val mapping: FrameFit.Mapping get() = mappingOf(appsFit)
 
     private fun mappingOf(p: FitParams): FrameFit.Mapping {
+        if (domeShaped) return RoundGlass.mapping(content, frameSize) // all of Android Auto on the whole frame, the same for every screen
         val fitted = when (p.fit) {
             Fit.WHOLE_VISIBLE -> FrameFit.wholeVisible(content, frameSize)
             Fit.CROP -> FrameFit.cropAt(content, p.cropPercent, p.cropX, p.cropY, frameSize)

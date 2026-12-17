@@ -321,6 +321,8 @@ class SettingsStore(
             webTouch = prefs.getBoolean(KEY_WEB_TOUCH, defaults.webTouch),
             webAudio = WebAudioMode.entries.firstOrNull { it.name == prefs.getString(KEY_WEB_AUDIO, null) } ?: defaults.webAudio,
             announceMotorcycle = prefs.getBoolean(KEY_ANNOUNCE_MOTORCYCLE, defaults.announceMotorcycle),
+            dashView = DashView.entries.firstOrNull { it.name == prefs.getString(KEY_DASH_VIEW, null) }
+                ?: if (prefs.getBoolean(KEY_ROUND_GLASS, false)) DashView.CURVED else defaults.dashView, // the round glass switch of before: curved
             lockMode = if (prefs.contains(KEY_LOCK_MODE)) prefs.getBoolean(KEY_LOCK_MODE, false) else REauSettings.lockModeDefault(lockListed()),
             updateNotice = prefs.getBoolean(KEY_UPDATE_NOTICE, defaults.updateNotice),
         ).sanitized()
@@ -446,6 +448,7 @@ class SettingsStore(
             putBoolean(KEY_WEB_TOUCH, s.webTouch)
             putString(KEY_WEB_AUDIO, s.webAudio.name)
             putBoolean(KEY_ANNOUNCE_MOTORCYCLE, s.announceMotorcycle)
+            putString(KEY_DASH_VIEW, s.dashView.name)
             putBoolean(KEY_LOCK_MODE, s.lockMode)
             putBoolean(KEY_LOCK_MODE_0_3_100, true)
             putBoolean(KEY_UPDATE_NOTICE, s.updateNotice)
@@ -572,6 +575,8 @@ class SettingsStore(
         private const val KEY_GEMINI = "gemini"
         /** "Anunciar como moto" (20/11/2026). The key of the debug build's experiment it came from, `experiment_motorcycle`, is ignored: everyone starts with it on. */
         private const val KEY_ANNOUNCE_MOTORCYCLE = "announce_motorcycle"
+        private const val KEY_ROUND_GLASS = "round_glass" // read once: the switch of the test builds of 12/2026
+        private const val KEY_DASH_VIEW = "dash_view"
         // A new name in 0.3.96: the three choices of the lit screen became one switch that is off by default, and what the 0.3.9x builds saved with every other setting
         // (`screen_keep`, `screen_keep_on`, `screen_keep_lock_ui`, `screen_keep_mode`) must not hold it: they stay in the file unread.
         private const val KEY_LOCK_MODE = "lock_mode_on"

@@ -624,6 +624,8 @@ internal class LiveSides(
         } else {
             started = compositor.start(com.reau.app.aa.AaVideo.WIDTH, com.reau.app.aa.AaVideo.HEIGHT, setup.video.frame)
             val surface = compositor.inputSurface.takeIf { started }
+            compositor.curve = setup.settings?.curve // the round glass: Android Auto's screen bent onto the dome
+            compositor.curvePreview = setup.settings?.dashMask == true
             setup.mapping?.let {
                 lastFit = it
                 if (started && !compositor.setMapping(it)) RideDiagnostics.warn("projection", "the saved fit was refused, the dome is filled: $it")
@@ -1386,6 +1388,8 @@ internal class LiveSides(
             val before = tuned
             if (setup.card != null || !started || before == null) return remap(fitOf(settings))
             tuned = settings
+            compositor.curve = settings.curve // the round glass, its bubble and its side bar's width: bent again at once
+            compositor.curvePreview = settings.dashMask
             val steps = LiveTuning.steps(before, settings)
             if (steps.isNotEmpty()) RideDiagnostics.log("projection", "settings changed while running: ${steps.joinToString()}")
             if (LiveTuning.Step.REFIT in steps) remap(fitOf(settings))

@@ -1068,4 +1068,11 @@
     <string name="warn_aa_repair_title">O Android Auto travou</string>
     <string name="aa_repair_warning">O Android Auto parou de responder depois da troca de USB (o cabo ou o carregador). Toque no botão e, nas opções de desenvolvedor do Android Auto, toque em ⋮ e escolha \"Parar servidor da unidade principal\", depois em ⋮ e \"Iniciar servidor da unidade principal\" (não em \"Sair do modo de desenvolvedor\", que fica logo abaixo). O REau conecta de novo sozinho.</string>
     <string name="lock_aa_repair">O Android Auto travou. Pare a moto e desbloqueie para consertar.</string>
+    <string name="dash_view_title">Vista do painel</string>
+    <string name="dash_view_sub">Como o Android Auto fica no painel redondo. Uma troca reconecta o Android Auto</string>
+    <string name="dash_view_info">Clássica usa o encaixe que você ajustou na tela do Android Auto; Preencher desenha o Android Auto no formato da cúpula até a borda curva, onde a curva pode cortar os botões. Área segura põe todo o Android Auto dentro do maior retângulo que você vê inteiro, com o vidro em volta escuro. Curva dobra todo o Android Auto sobre o vidro, de borda a borda, e é a única que não reconecta quando o anel de manobras muda.</string>
+    <string name="dash_view_classic">Clássica</string>
+    <string name="dash_view_fill">Preencher</string>
+    <string name="dash_view_safe">Área segura</string>
+    <string name="dash_view_curved">Curva</string>
 </resources>

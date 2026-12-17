@@ -1069,4 +1069,11 @@
     <string name="warn_aa_repair_title">Android Auto se bloqueó</string>
     <string name="aa_repair_warning">Android Auto dejó de responder tras el cambio de USB (el cable o el cargador). Toca el botón y, en la configuración para desarrolladores de Android Auto, toca ⋮ y elige \"Detener servidor de unidad principal\", luego ⋮ y \"Iniciar servidor de unidad principal\" (no \"Salir del modo de desarrollador\", que está justo debajo). REau se conecta de nuevo sola.</string>
     <string name="lock_aa_repair">Android Auto se bloqueó. Detén la moto y desbloquea para repararlo.</string>
+    <string name="dash_view_title">Vista del tablero</string>
+    <string name="dash_view_sub">Cómo queda Android Auto en el tablero redondo. Un cambio reconecta Android Auto</string>
+    <string name="dash_view_info">Clásica usa el encuadre que ajustaste en la pantalla de Android Auto; Llenar dibuja Android Auto con la forma de la cúpula hasta el borde curvo, donde la curva puede cortar sus botones. Área segura pone todo Android Auto dentro del mayor rectángulo que ves entero, con el cristal alrededor oscuro. Curva dobla todo Android Auto sobre el cristal, de borde a borde, y es la única que no se reconecta cuando cambia el anillo de maniobras.</string>
+    <string name="dash_view_classic">Clásica</string>
+    <string name="dash_view_fill">Llenar</string>
+    <string name="dash_view_safe">Área segura</string>
+    <string name="dash_view_curved">Curva</string>
 </resources>

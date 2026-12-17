@@ -58,16 +58,18 @@ object LiveTuning {
      */
     fun sessionConfig(running: com.reau.app.aa.AaConfig, settings: REauSettings): com.reau.app.aa.AaConfig = running.copy(
         density = settings.density,
-        margins = com.reau.app.video.AaMargins(settings.marginW, settings.marginH),
+        margins = settings.aaMargins,
         audio = settings.audioSinks,
+        contentInsets = settings.viewInsets.first,
+        stableInsets = settings.viewInsets.second,
     )
 
     @Suppress("CyclomaticComplexMethod") // one line per step, each a plain comparison
     fun steps(before: REauSettings, after: REauSettings): Set<Step> = buildSet {
-        // What Android Auto was told when its session began: the density, the margins and whether REau takes its sound.
+        // What Android Auto was told when its session began: the density, the margins, whether REau takes its sound and the view's insets.
         val session = before.density != after.density ||
-            before.marginW != after.marginW || before.marginH != after.marginH ||
-            before.audioSinks != after.audioSinks
+            before.aaMargins != after.aaMargins ||
+            before.audioSinks != after.audioSinks || before.viewInsets != after.viewInsets
         if (session) add(Step.NEW_ANDROID_AUTO_SESSION) else if (before.refitNeeded(after)) add(Step.REFIT)
         if (before.stream != after.stream) add(Step.NEW_STREAM)
         if (before.mapTheme != after.mapTheme || before.useLocation != after.useLocation) add(Step.NIGHT_NOW)

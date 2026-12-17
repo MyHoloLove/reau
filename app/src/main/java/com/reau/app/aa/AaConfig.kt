@@ -41,6 +41,14 @@ data class AaConfig(
      * vehicle id of its own ([ServiceDiscoveryResponse.VEHICLE_ID_MOTORCYCLE]). Like the rest of this class it is told once, when a session begins.
      */
     val motorcycle: Boolean = false,
+    /**
+     * The round glass layout ([com.reau.app.video.RoundGlass]): the stable content insets Android Auto is told with its video
+     * configuration (UiConfig, field 11), so its buttons and cards stay in what the rider sees whole while the map fills the dome. Null:
+     * no UiConfig at all, the bytes of before.
+     */
+    val stableInsets: com.reau.app.video.RoundGlass.Insets? = null,
+    /** The content insets of the same UiConfig ([com.reau.app.settings.DashView.SAFE_AREA]): Android Auto lays all of its screen out inside them. */
+    val contentInsets: com.reau.app.video.RoundGlass.Insets? = null,
 ) {
     companion object {
         /**

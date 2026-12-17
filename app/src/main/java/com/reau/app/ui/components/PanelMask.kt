@@ -8,12 +8,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
 import com.reau.app.ui.AaScreenMask
 import com.reau.app.ui.theme.Grafite
+import com.reau.app.ui.theme.Lime
 import com.reau.app.ui.theme.Marfim
 import com.reau.app.ui.theme.OuroSuave
 import com.reau.app.video.DashMask
@@ -28,7 +30,7 @@ import com.reau.app.video.DashMask
 @Composable
 fun PanelMaskOverlay(mask: AaScreenMask, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val m = DashMask.of(mask.mapping, mask.sourceW, mask.sourceH, size.width.toInt(), size.height.toInt(), mask.area) ?: return@Canvas
+        val m = DashMask.of(mask.mapping, mask.sourceW, mask.sourceH, size.width.toInt(), size.height.toInt(), mask.area, mask.safe) ?: return@Canvas
         val all = Path().apply { addRect(Rect(0f, 0f, size.width, size.height)) }
         val box = m.shownBox
         val inFrame = Path()
@@ -44,12 +46,25 @@ fun PanelMaskOverlay(mask: AaScreenMask, modifier: Modifier = Modifier) {
         // The rider's black bands, as the dash draws them over the picture
         for (b in m.covers) drawRect(Color.Black, Offset(b.left, b.top), Size(b.right - b.left, b.bottom - b.top))
         val ringWidth = RING_WIDTH * m.bubble.r / DashMask.BUBBLE_R
-        clipPath(seen) {
-            drawCircle(Marfim, m.bubble.r, Offset(m.bubble.cx, m.bubble.cy))
-            drawCircle(OuroSuave, m.bubble.r - ringWidth / 2, Offset(m.bubble.cx, m.bubble.cy), style = Stroke(ringWidth))
+        // The dash's own bubble, only while it draws it (the manoeuvre ring on).
+        if (mask.bubble) {
+            clipPath(seen) {
+                drawCircle(Marfim, m.bubble.r, Offset(m.bubble.cx, m.bubble.cy))
+                drawCircle(OuroSuave, m.bubble.r - ringWidth / 2, Offset(m.bubble.cx, m.bubble.cy), style = Stroke(ringWidth))
+            }
+        }
+        // The round glass layout: where Android Auto keeps its buttons and cards, dashed in lime.
+        m.safe?.let { s ->
+            val dash = SAFE_DASH_DP.dp.toPx()
+            drawRect(
+                Lime, Offset(s.left, s.top), Size(s.right - s.left, s.bottom - s.top),
+                style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+            )
         }
     }
 }
+
+private const val SAFE_DASH_DP = 6f
 
 /** The ring's width in dash pixels, like the dash's own gold edge. */
 const val RING_WIDTH = 5f
